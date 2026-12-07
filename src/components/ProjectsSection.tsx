@@ -1,59 +1,123 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Search, Filter, Star, Code2, Globe, Sparkles, Loader2 } from "lucide-react";
-import { GithubIcon } from "@/components/SocialIcons";
+import { useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import {
+  ArrowUpRight,
+  ExternalLink,
+  Filter,
+  GraduationCap,
+  LineChart,
+  Search,
+  Wallet,
+  X,
+} from "lucide-react";
 import { portfolioData } from "@/lib/portfolio-data";
-import { ProjectCard } from "./ProjectCard";
 import { Project } from "@/types";
+import { PersonalArchivePreview } from "./PersonalArchivePreview";
 
-interface GitHubRepo {
-  id: number;
-  name: string;
-  description: string;
-  url: string;
-  language: string;
-  stars: number;
-  updated: string;
+function renderArchitecturePanel(project: Project) {
+  const meta = project.previewMeta;
+  if (!meta) return null;
+
+  const isInDev = project.status === "in-development";
+
+  const Icon =
+    project.previewType === "budget-tracker"
+      ? Wallet
+      : project.previewType === "finintel-ai"
+      ? LineChart
+      : GraduationCap;
+
+  const iconColorClass =
+    project.previewType === "finintel-ai"
+      ? "text-cobalt dark:text-dark-secondary"
+      : "text-light-on-surface-muted dark:text-dark-on-surface-muted";
+
+  return (
+    <div
+      className={`border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface p-5 md:p-6 flex flex-col justify-between rounded-sm editorial-grid-bg h-full ${
+        project.id === "proj-2" ? "min-h-[280px]" : "min-h-[300px] lg:min-h-[320px]"
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-label text-label-mono-sm md:text-label-mono uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
+          {meta.moduleLabel}
+        </span>
+        {isInDev ? (
+          <span className="px-2 py-0.5 rounded-sm bg-acid-lime text-light-on-accent dark:text-dark-on-accent border border-light-primary font-label text-label-mono-sm uppercase shrink-0">
+            In Development
+          </span>
+        ) : (
+          <span className="px-2 py-0.5 rounded-sm bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border dark:border-dark-border font-label text-label-mono-sm uppercase text-light-on-background dark:text-dark-on-background shrink-0">
+            Completed
+          </span>
+        )}
+      </div>
+
+      <div className="my-auto py-8 flex flex-col items-center justify-center text-center gap-2">
+        <Icon size={36} strokeWidth={1.5} className={iconColorClass} aria-hidden="true" />
+        <span className="font-headline text-headline-md text-light-on-background dark:text-dark-on-background">
+          {meta.architectureTitle}
+        </span>
+        <span className="font-label text-label-mono-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
+          {meta.architectureSubtitle}
+        </span>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-light-border dark:border-dark-border font-label text-label-mono-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
+        <span>{meta.footerLeft}</span>
+        <span>{meta.footerRight}</span>
+      </div>
+    </div>
+  );
+}
+
+function ProjectActionButtons({ project }: { project: Project }) {
+  return (
+    <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 pt-2">
+      <a
+        href={project.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-mono uppercase transition-colors duration-150 hover:bg-acid-lime hover:text-light-on-accent dark:hover:bg-acid-lime dark:hover:text-dark-on-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+      >
+        <span>GitHub</span>
+        <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
+      </a>
+      {project.liveDemo && (
+        <a
+          href={project.liveDemo}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-sm bg-transparent text-light-on-background dark:text-dark-on-background border border-light-border dark:border-dark-border font-label text-label-mono uppercase transition-colors duration-150 hover:border-light-primary dark:hover:border-dark-primary hover:bg-light-surface dark:hover:bg-dark-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+        >
+          <span>Live Demo</span>
+          <ExternalLink size={14} strokeWidth={1.75} aria-hidden="true" />
+        </a>
+      )}
+    </div>
+  );
 }
 
 export function ProjectsSection() {
   const { projects } = portfolioData;
-
-  // Local state
   const [selectedTech, setSelectedTech] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [githubRepos, setGithubRepos] = useState<GitHubRepo[]>([]);
-  const [loadingRepos, setLoadingRepos] = useState<boolean>(true);
-  const [errorRepos, setErrorRepos] = useState<string | null>(null);
 
-  // Fetch live GitHub repos
-  useEffect(() => {
-    async function fetchRepos() {
-      try {
-        const response = await fetch("/api/github");
-        if (!response.ok) {
-          throw new Error("Failed to fetch Github data");
-        }
-        const data = await response.json();
-        setGithubRepos(data.repos || []);
-      } catch (err: any) {
-        console.error("Failed to load GitHub repos:", err);
-        setErrorRepos(err.message || "Failed to load live projects");
-      } finally {
-        setLoadingRepos(false);
-      }
-    }
-    fetchRepos();
-  }, []);
-
-  // Extract all unique technologies from static projects for filters
   const allTechnologies = useMemo(() => {
     const allowed = new Set([
-      "AI", "CSS", "Django", "HTML", "JavaScript", "Machine Learning",
-      "PostgreSQL", "Python", "React", "SQLite", "TTS", "Tkinter",
-      "MongoDB", "Express", "Node.js", "JWT"
+      "Next.js",
+      "React",
+      "Python",
+      "Django",
+      "Backblaze B2",
+      "Node.js",
+      "MongoDB",
+      "PostgreSQL",
+      "SQLite",
+      "AI",
+      "Tkinter",
     ]);
     const list = new Set<string>();
     projects.forEach((proj) => {
@@ -63,222 +127,281 @@ export function ProjectsSection() {
         }
       });
     });
-    return ["All", ...Array.from(list).sort()];
+    return ["All", ...Array.from(list)];
   }, [projects]);
 
-  // Filter static projects
   const filteredProjects = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
     return projects.filter((project) => {
       const matchesTech =
         selectedTech === "All" || project.technologies.includes(selectedTech);
       const matchesQuery =
-        project.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        project.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        !query ||
+        project.name.toLowerCase().includes(query) ||
+        (project.subtitle && project.subtitle.toLowerCase().includes(query)) ||
+        project.description.toLowerCase().includes(query) ||
         project.technologies.some((tech) =>
-          tech.toLowerCase().includes(searchQuery.toLowerCase())
+          tech.toLowerCase().includes(query)
         );
       return matchesTech && matchesQuery;
     });
   }, [projects, selectedTech, searchQuery]);
 
   const featuredProjects = filteredProjects.filter((p) => p.featured);
-  const otherProjects = filteredProjects.filter((p) => !p.featured);
+  const compactProjects = filteredProjects.filter((p) => !p.featured);
 
   return (
-    <section id="projects" className="py-24 bg-white dark:bg-slate-950 relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+    <section
+      id="projects"
+      className="py-12 md:py-24 border-b border-light-border dark:border-dark-border"
+    >
+      <div className="max-w-[1320px] mx-auto px-4 md:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center mb-16">
-          <motion.h2 
-            className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-gray-950 dark:text-zinc-50"
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            My <span className="text-primary">Projects</span>
-          </motion.h2>
-          <motion.div 
-            className="w-16 h-1.5 bg-primary mx-auto rounded-full mt-4"
-            initial={{ width: 0 }}
-            whileInView={{ width: 64 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          />
-          <motion.p
-            className="text-gray-500 dark:text-gray-400 mt-4 max-w-xl mx-auto text-sm sm:text-base font-normal leading-relaxed"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-          >
-            Exploring full-stack applications, utilities, and live-updated open source activity.
-          </motion.p>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 md:gap-4 pb-4 md:pb-6 border-b border-light-border dark:border-dark-border mb-6 md:mb-8">
+          <div>
+            <span className="block font-label text-label-mono uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted mb-1 md:mb-2">
+              04 / SELECTED WORK
+            </span>
+            <h2 className="font-headline text-display-lg-mobile md:text-display-lg text-light-on-background dark:text-dark-on-background">
+              Things I&apos;ve built.
+            </h2>
+          </div>
+          <span className="font-label text-label-mono uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
+            CURATED ENGINEERING ARCHIVE
+          </span>
         </div>
 
-        {/* Filters and Search Bar Container */}
-        <div className="space-y-6 mb-16">
-          <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
-            {/* Search */}
-            <div className="relative w-full sm:max-w-sm">
-              <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
-                <Search size={18} />
-              </span>
+        {/* Search & Technology Filter Bar */}
+        <div className="flex flex-col gap-3 mb-8 md:mb-12 pb-6 border-b border-light-border dark:border-dark-border">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="relative flex items-center w-full sm:max-w-sm">
+              <Search
+                size={15}
+                strokeWidth={1.75}
+                className="text-light-on-surface-muted dark:text-dark-on-surface-muted absolute left-3 pointer-events-none"
+                aria-hidden="true"
+              />
               <input
                 type="text"
-                placeholder="Search projects by tech or description..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-slate-800 rounded-xl bg-gray-50/50 dark:bg-slate-900/50 text-sm text-gray-900 dark:text-white placeholder-gray-450 focus:bg-white dark:focus:bg-slate-950 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition duration-300"
+                placeholder="Search projects or stack..."
+                aria-label="Search projects"
+                className="min-h-[40px] w-full pl-9 pr-8 py-1.5 rounded-sm bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border dark:border-dark-border text-light-on-background dark:text-dark-on-background placeholder:text-light-on-surface-muted dark:placeholder:text-dark-on-surface-muted font-body text-body-sm focus:border-cobalt dark:focus:border-dark-secondary focus:ring-1 focus:ring-cobalt dark:focus:ring-dark-secondary focus:outline-none"
               />
-            </div>
-
-            {/* Filters count */}
-            <span className="text-xs font-semibold text-gray-400 uppercase tracking-widest">
-              Showing {filteredProjects.length} hand-picked
-            </span>
-          </div>
-
-          {/* Technology badges scrolling bar */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-thin select-none">
-            <span className="text-xs font-bold text-gray-405 uppercase tracking-wider flex items-center gap-1.5 shrink-0 pr-2">
-              <Filter size={13} className="text-primary" />
-              Filter Tech:
-            </span>
-            {allTechnologies.map((tech) => (
-              <button
-                key={tech}
-                onClick={() => setSelectedTech(tech)}
-                className={`text-xs font-bold px-4 py-2 rounded-xl border transition-all duration-300 cursor-pointer shrink-0 ${
-                  selectedTech === tech
-                    ? "bg-primary text-white border-primary shadow-sm"
-                    : "bg-gray-50/50 hover:bg-gray-150 dark:bg-slate-900/40 dark:hover:bg-slate-800/80 text-gray-600 dark:text-gray-300 border-gray-100 dark:border-slate-850"
-                }`}
-              >
-                {tech}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Hand-picked Projects Grid */}
-        <div className="space-y-16">
-          {/* Featured Cards */}
-          {featuredProjects.length > 0 && (
-            <div>
-              <h3 className="text-xs font-bold text-primary uppercase tracking-widest mb-6 flex items-center gap-1.5">
-                <Sparkles size={14} className="text-primary fill-primary" />
-                Highlight Applications
-              </h3>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {featuredProjects.map((project) => (
-                  <ProjectCard key={project.id} project={project} />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Other projects Grid */}
-          {otherProjects.length > 0 && (
-            <div>
-              <h3 className="text-xs font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest mb-6">
-                Utilities & Desktop Tools
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {otherProjects.map((project) => (
-                  <ProjectCard key={project.id} project={project} />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Empty search results fallback */}
-          {filteredProjects.length === 0 && (
-            <motion.div 
-              className="text-center py-16 bg-gray-50/50 dark:bg-slate-900/20 border border-gray-100 dark:border-slate-850 rounded-2xl"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-            >
-              <p className="text-gray-500 dark:text-gray-400 text-sm font-semibold">No hand-picked projects match your search keywords.</p>
-              <button 
-                onClick={() => { setSearchQuery(""); setSelectedTech("All"); }}
-                className="mt-3 text-xs font-bold text-primary hover:underline"
-              >
-                Clear all filters
-              </button>
-            </motion.div>
-          )}
-        </div>
-
-        {/* Dynamic GitHub repositories live list */}
-        <div className="mt-24 pt-16 border-t border-gray-100 dark:border-slate-900">
-          <div className="flex flex-wrap items-center justify-between mb-8 gap-4">
-            <div>
-              <h3 className="text-xl sm:text-2xl font-extrabold text-gray-950 dark:text-zinc-50 flex items-center gap-2">
-                <GithubIcon size={20} />
-                GitHub Activity
-              </h3>
-              <p className="text-xs text-gray-450 dark:text-slate-500 mt-1 font-normal">
-                Direct dynamic repositories sorted by star count from dinesh8778 profiles.
-              </p>
-            </div>
-          </div>
-
-          {loadingRepos ? (
-            <div className="flex flex-col items-center justify-center py-16 gap-3">
-              <Loader2 className="animate-spin text-primary" size={24} />
-              <span className="text-xs text-gray-400 dark:text-slate-500 font-bold uppercase tracking-wider">Syncing repository logs...</span>
-            </div>
-          ) : errorRepos && githubRepos.length === 0 ? (
-            <div className="text-center py-8 text-xs text-gray-400 dark:text-slate-500 italic">
-              Unable to sync live repository list. Browse repos directly at{" "}
-              <a href="https://github.com/Dinesh8778" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                github.com/Dinesh8778
-              </a>.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {githubRepos.slice(0, 6).map((repo) => (
-                <motion.div
-                  key={repo.id}
-                  className="group relative flex flex-col justify-between h-full bg-gray-50/50 hover:bg-white dark:bg-slate-900/40 dark:hover:bg-slate-900 border border-gray-100 dark:border-slate-850 hover:border-primary/20 dark:hover:border-primary/20 p-5 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300"
-                  whileHover={{ y: -3 }}
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-background dark:hover:text-dark-on-background cursor-pointer"
                 >
-                  <div>
-                    <div className="flex justify-between items-start gap-3 mb-3">
-                      <span className="text-xs text-primary font-bold tracking-wide uppercase px-2 py-0.5 roundedbg-primary/10 bg-primary/10 border border-primary/15">
-                        {repo.language}
-                      </span>
-                      <div className="flex items-center gap-1 text-xs text-gray-400 dark:text-slate-500 font-semibold">
-                        <Star size={12} className="text-amber-500 fill-amber-500" />
-                        <span>{repo.stars}</span>
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+
+            <span className="font-label text-label-mono-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
+              SHOWING {String(filteredProjects.length).padStart(2, "0")} OF{" "}
+              {String(projects.length).padStart(2, "0")} PROJECTS
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin">
+            <span className="inline-flex items-center gap-1 font-label text-label-mono-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted shrink-0 pr-1">
+              <Filter size={12} aria-hidden="true" />
+              <span>Filter:</span>
+            </span>
+            {allTechnologies.map((tech) => {
+              const active = selectedTech === tech;
+              return (
+                <button
+                  key={tech}
+                  type="button"
+                  onClick={() => setSelectedTech(tech)}
+                  className={`px-2.5 py-1 rounded-sm font-label text-label-mono-sm uppercase border transition-colors duration-150 shrink-0 cursor-pointer ${
+                    active
+                      ? "bg-acid-lime text-light-on-accent dark:text-dark-on-accent border-light-primary dark:border-acid-lime"
+                      : "bg-light-surface dark:bg-dark-surface text-light-on-surface-muted dark:text-dark-on-surface-muted border-light-border dark:border-dark-border hover:border-light-primary dark:hover:border-dark-primary hover:text-light-on-background dark:hover:text-dark-on-background"
+                  }`}
+                >
+                  {tech}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Empty State */}
+        {filteredProjects.length === 0 ? (
+          <div className="border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface p-8 rounded-sm text-center flex flex-col items-center gap-3">
+            <p className="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              No projects match your current filter.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery("");
+                setSelectedTech("All");
+              }}
+              className="px-4 py-2 rounded-sm bg-acid-lime text-light-on-accent border border-light-primary font-label text-label-mono uppercase cursor-pointer"
+            >
+              Reset Filters
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-10 lg:gap-12">
+            {/* Featured Projects */}
+            {featuredProjects.map((project) => {
+              const isPersonalArchive = project.id === "personal-archive";
+              const isReversed = project.id === "finintel-ai";
+              const isSixSixSplit = project.id === "proj-2";
+
+              const visualColSpan = isSixSixSplit ? "lg:col-span-6" : "lg:col-span-7";
+              const detailColSpan = isSixSixSplit ? "lg:col-span-6" : "lg:col-span-5";
+
+              return (
+                <motion.article
+                  key={project.id}
+                  className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch border-b border-light-border dark:border-dark-border pb-10 lg:pb-12"
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-30px" }}
+                  transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}
+                >
+                  {/* Visual Preview Column */}
+                  <div
+                    className={`${visualColSpan} ${
+                      isReversed ? "order-1 lg:order-2" : ""
+                    }`}
+                  >
+                    {isPersonalArchive ? (
+                      <PersonalArchivePreview />
+                    ) : (
+                      renderArchitecturePanel(project)
+                    )}
+                  </div>
+
+                  {/* Project Details Column */}
+                  <div
+                    className={`${detailColSpan} ${
+                      isReversed ? "order-2 lg:order-1" : ""
+                    } flex flex-col justify-between gap-5`}
+                  >
+                    <div className="flex flex-col gap-3 md:gap-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-label text-label-mono uppercase text-cobalt dark:text-dark-secondary">
+                          {project.categoryLabel}
+                        </span>
+                        {project.status === "in-development" ? (
+                          <span className="px-2 py-0.5 rounded-sm bg-acid-lime text-light-on-accent dark:text-dark-on-accent border border-light-primary font-label text-label-mono-sm uppercase">
+                            In Development
+                          </span>
+                        ) : (
+                          <span className="font-label text-label-mono-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                            {project.tagLine}
+                          </span>
+                        )}
+                      </div>
+
+                      <div>
+                        <h3 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-background dark:text-dark-on-background">
+                          {project.name}
+                        </h3>
+                        {project.subtitle && (
+                          <p className="font-title text-title-md text-light-on-background dark:text-dark-on-background mt-1">
+                            {project.subtitle}
+                          </p>
+                        )}
+                      </div>
+
+                      <p className="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted text-pretty">
+                        {project.description}
+                      </p>
+
+                      {project.features && project.features.length > 0 && (
+                        <ul className="flex flex-col gap-1 pt-3 border-t border-light-border dark:border-dark-border font-body text-body-sm text-light-on-background dark:text-dark-on-background">
+                          {project.features.map((feat) => (
+                            <li key={feat}>· {feat}</li>
+                          ))}
+                        </ul>
+                      )}
+
+                      <div className="flex flex-wrap gap-1.5 pt-2">
+                        {project.technologies.map((tech) => (
+                          <span
+                            key={tech}
+                            className="px-2 py-1 rounded-sm bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-label text-label-mono-sm text-light-on-background dark:text-dark-on-background"
+                          >
+                            {tech}
+                          </span>
+                        ))}
                       </div>
                     </div>
 
-                    <h4 className="text-base font-bold text-gray-900 dark:text-zinc-50 group-hover:text-primary transition duration-300 mb-2 truncate">
-                      {repo.name}
-                    </h4>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed font-normal mb-5 line-clamp-3 text-pretty">
-                      {repo.description}
-                    </p>
+                    <ProjectActionButtons project={project} />
                   </div>
+                </motion.article>
+              );
+            })}
 
-                  <a
-                    href={repo.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-zinc-400 hover:text-primary dark:hover:text-primary transition duration-305 mt-auto"
+            {/* Additional Projects (05 & 06) — Compact Editorial Index */}
+            {compactProjects.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                {compactProjects.map((project) => (
+                  <motion.article
+                    key={project.id}
+                    className="border border-light-border dark:border-dark-border bg-light-surface-elevated dark:bg-dark-surface p-5 md:p-6 rounded-sm flex flex-col justify-between gap-4"
+                    initial={{ opacity: 0, y: 10 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-20px" }}
+                    transition={{ duration: 0.25 }}
                   >
-                    <Code2 size={13} />
-                    View Repository
-                  </a>
-                </motion.div>
-              ))}
-            </div>
-          )}
-        </div>
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center justify-between">
+                        <span className="font-label text-label-mono uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                          {project.categoryLabel}
+                        </span>
+                        <span className="font-label text-label-mono-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                          {project.tagLine}
+                        </span>
+                      </div>
+                      <h3 className="font-headline text-headline-md text-light-on-background dark:text-dark-on-background">
+                        {project.name}
+                      </h3>
+                      <p className="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted text-pretty">
+                        {project.description}
+                      </p>
+                    </div>
 
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-light-border dark:border-dark-border">
+                      <div className="flex flex-wrap gap-1.5">
+                        {project.technologies.map((tech) => (
+                          <span
+                            key={tech}
+                            className="px-2 py-1 rounded-sm bg-light-surface dark:bg-dark-surface-elevated border border-light-border dark:border-dark-border font-label text-label-mono-sm text-light-on-background dark:text-dark-on-background"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+
+                      <a
+                        href={project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-label text-label-mono-sm uppercase text-cobalt dark:text-dark-secondary hover:underline shrink-0"
+                      >
+                        <span>GitHub</span>
+                        <ArrowUpRight size={13} strokeWidth={2} aria-hidden="true" />
+                      </a>
+                    </div>
+                  </motion.article>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );

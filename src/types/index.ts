@@ -1,9 +1,17 @@
 export interface Profile {
   name: string;
+  shortName: string;
+  monogram: string;
+  roleLabel: string;
   title: string;
+  headline: string;
+  heroSummary: string;
   email: string;
   phone: string;
+  whatsappUrl: string;
   location: string;
+  shortLocation: string;
+  coordinates: string;
   zipCode: string;
   dateOfBirth: string;
   website: string;
@@ -21,14 +29,17 @@ export interface Education {
 }
 
 export interface About {
+  lead: string;
   bio: string;
   quote: string;
+  focus: string;
   interests: string[];
   highlights: string[];
 }
 
 export interface Experience {
   id: string;
+  indexLabel: string;
   company: string;
   jobTitle: string;
   duration: string;
@@ -50,7 +61,9 @@ export interface Certification {
 
 export interface Skill {
   name: string;
-  icon: string;
+  icon?: string;
+  customIconSrc?: string;
+  invertOnDark?: boolean;
   learning?: boolean;
 }
 
@@ -63,16 +76,27 @@ export interface Skills {
 
 export interface Project {
   id: string;
+  indexLabel: string;
+  categoryLabel: string;
+  tagLine: string;
   name: string;
+  subtitle?: string;
   description: string;
   longDescription?: string;
   technologies: string[];
   github: string;
   liveDemo?: string;
   features: string[];
-  image?: string;
   featured: boolean;
   status: "completed" | "in-development";
+  previewType?: "personal-archive" | "budget-tracker" | "finintel-ai" | "academiq";
+  previewMeta?: {
+    moduleLabel: string;
+    architectureTitle: string;
+    architectureSubtitle: string;
+    footerLeft: string;
+    footerRight: string;
+  };
 }
 
 export interface SocialLink {

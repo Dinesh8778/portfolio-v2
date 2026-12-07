@@ -1,153 +1,122 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Mail, Phone, MapPin } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { portfolioData } from "@/lib/portfolio-data";
 import { ContactForm } from "./ContactForm";
-import { GithubIcon, LinkedinIcon } from "./SocialIcons";
 
 export function ContactSection() {
   const { profile } = portfolioData;
 
-  const contactOptions = [
-    {
-      icon: Mail,
-      title: "Write an email",
-      value: profile.email,
-      description: "dineshkumarselvaraj31@gmail.com",
-      href: `mailto:${profile.email}`,
-    },
-    {
-      icon: Phone,
-      title: "WhatsApp message",
-      value: profile.phone,
-      description: "Active response within 24 hours",
-      href: "https://wa.me/918778169902",
-      target: "_blank",
-      rel: "noopener noreferrer",
-    },
-    {
-      icon: MapPin,
-      title: "Current Location",
-      value: profile.location,
-      description: `${profile.zipCode}, TN, India`,
-      href: "https://maps.google.com/?q=Tirunelveli,TamilNadu,India",
-    },
-  ];
-
   return (
-    <section id="contact" className="py-24 bg-gray-50 dark:bg-slate-900/40 relative overflow-hidden">
-      {/* Visual background details */}
-      <div className="absolute top-10 right-10 w-72 h-72 bg-primary/5 rounded-full blur-3xl -z-10 animate-pulse" />
-      <div className="absolute bottom-10 left-10 w-72 h-72 bg-primary/5 rounded-full blur-3xl -z-10 animate-pulse" />
+    <section
+      id="contact"
+      className="py-12 md:py-24 border-b border-light-border dark:border-dark-border"
+    >
+      <div className="max-w-[1320px] mx-auto px-4 md:px-6 lg:px-8">
+        <span className="block font-label text-label-mono uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted mb-2 md:mb-4">
+          06 / CONTACT
+        </span>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="text-center mb-16">
-          <motion.h2 
-            className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-gray-950 dark:text-zinc-50"
-            initial={{ opacity: 0, y: 15 }}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left: CTA & Direct Channels */}
+          <motion.div
+            className="lg:col-span-6 flex flex-col gap-6 lg:gap-8"
+            initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}
           >
-            Get In <span className="text-primary">Touch</span>
-          </motion.h2>
-          <motion.div 
-            className="w-16 h-1.5 bg-primary mx-auto rounded-full mt-4"
-            initial={{ width: 0 }}
-            whileInView={{ width: 64 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          />
-          <motion.p
-            className="text-gray-500 dark:text-gray-400 mt-4 max-w-xl mx-auto text-sm sm:text-base font-normal leading-relaxed"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-          >
-            Have a project idea, coding questions, or recruitment opportunities? Drop a message!
-          </motion.p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start max-w-5xl mx-auto">
-          {/* Contact Details Column */}
-          <motion.div 
-            className="lg:col-span-5 space-y-6"
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <h3 className="text-xl sm:text-2xl font-extrabold text-gray-950 dark:text-zinc-50">
-              Let's connect and <span className="text-primary">collaborate</span>
-            </h3>
-            <p className="text-sm sm:text-base text-gray-650 dark:text-gray-450 leading-relaxed font-normal">
-              I love engineering practical tools and coding solutions. Feel free to contact me directly using any of these communication points or filling out the message system form.
-            </p>
-
-            <div className="space-y-4 pt-2">
-              {contactOptions.map((opt, i) => {
-                const Icon = opt.icon;
-                return (
-                  <a
-                    key={i}
-                    href={opt.href}
-                    target={opt.target || (opt.icon === MapPin ? "_blank" : "_self")}
-                    rel={opt.rel || (opt.icon === MapPin ? "noopener noreferrer" : "")}
-                    className="flex gap-4 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-850 hover:border-primary/20 dark:hover:border-primary/20 shadow-sm hover:shadow-md transition duration-300"
-                  >
-                    <div className="p-3 bg-primary/10 dark:bg-primary/20 text-primary rounded-xl shrink-0 h-fit self-center">
-                      <Icon size={18} className="stroke-[2.25]" />
-                    </div>
-                    <div>
-                      <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-slate-500">
-                        {opt.title}
-                      </span>
-                      <span className="block text-sm sm:text-base font-bold text-gray-800 dark:text-zinc-200 mt-0.5">
-                        {opt.value}
-                      </span>
-                      <span className="block text-xs text-gray-400 dark:text-slate-500 font-medium">
-                        {opt.description}
-                      </span>
-                    </div>
-                  </a>
-                );
-              })}
+            <div className="flex flex-col gap-3 md:gap-4">
+              <h2 className="font-display text-display-lg-mobile md:text-display-lg text-light-on-background dark:text-dark-on-background text-balance">
+                Have something in mind?
+              </h2>
+              <p className="font-body text-body-md md:text-body-lg text-light-on-surface-muted dark:text-dark-on-surface-muted max-w-prose text-pretty">
+                Open to software engineering internships, backend or full-stack collaborations, and building practical products.
+              </p>
             </div>
 
-            {/* Direct profile channels */}
-            <div className="pt-4 flex items-center gap-4">
+            <div className="divide-y divide-light-border dark:divide-dark-border border-t border-b border-light-border dark:border-dark-border">
               <a
-                href="https://linkedin.com/in/dinesh-kumar-s-it"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-500 hover:text-primary transition duration-300 py-1.5 px-3 bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-850 rounded-xl"
+                href={`mailto:${profile.email}`}
+                className="min-h-[44px] py-3 md:py-4 flex items-center justify-between gap-4 group"
               >
-                <LinkedinIcon size={15} />
-                LinkedIn
+                <span className="font-label text-label-mono-sm md:text-label-mono uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted shrink-0">
+                  EMAIL
+                </span>
+                <span className="font-body text-body-sm md:text-body-md text-light-on-background dark:text-dark-on-background group-hover:text-cobalt dark:group-hover:text-dark-secondary truncate">
+                  {profile.email}
+                </span>
               </a>
+
               <a
-                href="https://github.com/Dinesh8778"
+                href={profile.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-500 hover:text-primary transition duration-300 py-1.5 px-3 bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-850 rounded-xl"
+                className="min-h-[44px] py-3 md:py-4 flex items-center justify-between gap-4 group"
               >
-                <GithubIcon size={15} />
-                GitHub
+                <span className="font-label text-label-mono-sm md:text-label-mono uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted shrink-0">
+                  WHATSAPP
+                </span>
+                <span className="inline-flex items-center gap-1 font-body text-body-sm md:text-body-md text-light-on-background dark:text-dark-on-background group-hover:text-cobalt dark:group-hover:text-dark-secondary">
+                  <span>{profile.phone}</span>
+                  <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                </span>
+              </a>
+
+              <a
+                href={profile.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[44px] py-3 md:py-4 flex items-center justify-between gap-4 group"
+              >
+                <span className="font-label text-label-mono-sm md:text-label-mono uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted shrink-0">
+                  LINKEDIN
+                </span>
+                <span className="inline-flex items-center gap-1 font-body text-body-sm md:text-body-md text-light-on-background dark:text-dark-on-background group-hover:text-cobalt dark:group-hover:text-dark-secondary truncate">
+                  <span className="truncate">linkedin.com/in/dinesh-kumar-s-it</span>
+                  <ArrowUpRight size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                </span>
+              </a>
+
+              <a
+                href={profile.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[44px] py-3 md:py-4 flex items-center justify-between gap-4 group"
+              >
+                <span className="font-label text-label-mono-sm md:text-label-mono uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted shrink-0">
+                  GITHUB
+                </span>
+                <span className="inline-flex items-center gap-1 font-body text-body-sm md:text-body-md text-light-on-background dark:text-dark-on-background group-hover:text-cobalt dark:group-hover:text-dark-secondary">
+                  <span>github.com/Dinesh8778</span>
+                  <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                </span>
+              </a>
+
+              <a
+                href="https://maps.google.com/?q=Tirunelveli,TamilNadu,India"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[44px] py-3 md:py-4 flex items-center justify-between gap-4 group"
+              >
+                <span className="font-label text-label-mono-sm md:text-label-mono uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted shrink-0">
+                  LOCATION
+                </span>
+                <span className="font-body text-body-sm md:text-body-md text-light-on-background dark:text-dark-on-background group-hover:text-cobalt dark:group-hover:text-dark-secondary text-right">
+                  {profile.location} ({profile.zipCode})
+                </span>
               </a>
             </div>
           </motion.div>
 
-          {/* Form System Column */}
-          <motion.div 
-            className="lg:col-span-7"
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
+          {/* Right: Integrated Contact Form */}
+          <motion.div
+            className="lg:col-span-6 border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface p-4 md:p-8 rounded-sm"
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.3, delay: 0.05, ease: [0.2, 0, 0, 1] }}
           >
             <ContactForm />
           </motion.div>

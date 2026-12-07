@@ -1,169 +1,257 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, Eye, Mail, Terminal } from "lucide-react";
+import { ArrowDown, MapPin } from "lucide-react";
 import { portfolioData } from "@/lib/portfolio-data";
 
 export function HeroSection() {
   const { profile } = portfolioData;
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.7,
-        ease: "easeOut" as const,
-      },
-    },
-  };
-
   return (
     <section
       id="home"
-      className="min-h-[92vh] sm:min-h-screen flex items-center justify-center pt-24 pb-16 px-4 bg-gradient-to-b from-white via-white to-gray-50/50 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900/20 relative overflow-hidden"
+      className="border-b border-light-border dark:border-dark-border"
     >
-      {/* Aesthetic geometric grids & lighting blobs */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary/10 rounded-full blur-3xl -z-10 animate-pulse[duration:8s]" />
-      <div className="absolute top-15 right-10 w-24 h-24 bg-cyan-500/5 rounded-full blur-2xl -z-10" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-
-          {/* Main Title Description column */}
+      <div className="max-w-[1320px] mx-auto px-4 md:px-6 lg:px-8 pt-6 pb-8 lg:pt-12 lg:pb-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+          {/* Left / Main Column (7 cols) */}
           <motion.div
-            className="lg:col-span-7 space-y-6 text-left"
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
+            className="lg:col-span-7 flex flex-col justify-between gap-6 lg:gap-8 py-0 lg:py-2"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}
           >
-            {/* Soft indicator badge */}
-            <motion.div
-              variants={itemVariants}
-              className="inline-flex items-center gap-2 py-1.5 px-3.5 rounded-full bg-primary/10 dark:bg-primary/20 text-primary border border-primary/20 text-xs font-bold uppercase tracking-wider w-fit"
-            >
-              <Terminal size={12} className="stroke-[2.5]" />
-              <span>Dinesh's Dev Space</span>
-            </motion.div>
+            <div className="flex flex-col gap-4 lg:gap-6">
+              {/* Intro Label */}
+              <div className="flex items-center justify-between lg:justify-start gap-2">
+                <span className="px-2 py-1 rounded-sm bg-acid-lime text-light-on-accent dark:text-dark-on-accent font-label text-label-mono uppercase">
+                  INDEPENDENT DEVELOPER / 2027
+                </span>
+                <span className="font-label text-label-mono-sm lg:text-label-mono uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  <span className="lg:hidden">VOL. 01</span>
+                  <span className="hidden lg:inline">JOURNAL VOL. 01</span>
+                </span>
+              </div>
 
-            {/* Tagline headers */}
-            <div className="space-y-3">
-              <motion.p
-                variants={itemVariants}
-                className="text-base sm:text-lg font-bold text-gray-500 dark:text-slate-400 capitalize tracking-wide"
-              >
-                Welcome to my interactive workspace
-              </motion.p>
+              {/* Oversized Editorial Headline */}
+              <h1 className="font-display text-display-xl-mobile md:text-display-xl text-light-on-background dark:text-dark-on-background text-balance">
+                {profile.headline}
+              </h1>
 
-              <motion.h1
-                variants={itemVariants}
-                className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-gray-950 dark:text-zinc-50 leading-[1.08]"
-              >
-                Hi, I'm <span className="text-primary bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">{profile.name}</span>
-              </motion.h1>
+              {/* Identity & Role */}
+              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pt-2 border-t border-light-border dark:border-dark-border">
+                <p className="font-headline text-headline-md text-light-on-background dark:text-dark-on-background">
+                  {profile.name}
+                </p>
+                <span className="font-label text-label-mono uppercase text-cobalt dark:text-dark-secondary">
+                  {profile.roleLabel}
+                </span>
+              </div>
 
-              <motion.h2
-                variants={itemVariants}
-                className="text-lg sm:text-xl md:text-2xl font-bold text-gray-700 dark:text-zinc-300 leading-snug tracking-tight"
-              >
-                {profile.title}
-              </motion.h2>
+              {/* Short Description */}
+              <p className="font-body text-body-md md:text-body-lg text-light-on-surface-muted dark:text-dark-on-surface-muted max-w-prose text-pretty">
+                {profile.heroSummary}
+              </p>
             </div>
 
-            {/* Introductory sentence */}
-            <motion.p
-              variants={itemVariants}
-              className="text-sm sm:text-base text-gray-500 dark:text-gray-400 leading-relaxed font-normal max-w-xl"
-            >
-              Final-year Information Technology student building scalable web applications. Transforming ideas into responsive design canvases and clean backend services.
-            </motion.p>
-
-            {/* Action buttons */}
-            <motion.div
-              variants={itemVariants}
-              className="flex flex-wrap gap-3.5 pt-2"
-            >
+            {/* Hero CTAs */}
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 sm:gap-4 pt-1">
               <a
-                href="#contact"
-                className="group inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary/95 text-white font-bold px-7 py-3.5 rounded-xl shadow-md shadow-primary/10 hover:shadow-lg hover:shadow-primary/20 transition-all duration-305 text-sm cursor-pointer select-none active:scale-[0.98]"
+                href="#projects"
+                className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-sm bg-acid-lime text-light-on-accent dark:text-dark-on-accent border border-light-primary dark:border-acid-lime font-body text-label-lg transition-colors duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-light-primary hover:text-light-on-primary dark:hover:bg-dark-primary dark:hover:text-dark-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
               >
-                Hire Me
-                <ArrowRight size={15} className="group-hover:translate-x-0.5 transition duration-300" />
+                <span>Explore My Work</span>
+                <ArrowDown size={16} strokeWidth={2} aria-hidden="true" />
               </a>
 
               <a
                 href="/resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 bg-white dark:bg-slate-900 hover:bg-gray-50 dark:hover:bg-slate-800 text-gray-800 dark:text-zinc-200 font-bold px-7 py-3.5 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm transition duration-305 text-sm select-none active:scale-[0.98]"
+                className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-sm bg-transparent text-light-on-background dark:text-dark-on-background border border-light-border dark:border-dark-border font-body text-label-lg transition-colors duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:border-light-primary dark:hover:border-dark-primary hover:bg-light-surface dark:hover:bg-dark-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
               >
-                <Eye size={15} />
-                View Resume
+                <span>View Resume</span>
               </a>
-            </motion.div>
+            </div>
           </motion.div>
 
-          {/* Abstract Code graphic column */}
+          {/* Right Column: Desktop Art-Directed Monogram Composition (5 cols) */}
           <motion.div
-            className="lg:col-span-5 hidden lg:block"
-            initial={{ opacity: 0, scale: 0.8, rotate: 1 }}
-            animate={{ opacity: 1, scale: 1, rotate: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="lg:col-span-5 hidden lg:flex flex-col"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: 0.08, ease: [0.2, 0, 0, 1] }}
           >
-            <div className="relative group w-full bg-slate-950 rounded-2xl border border-slate-900 shadow-2xl p-6 select-none font-mono text-zinc-400 text-xs sm:text-sm leading-relaxed overflow-hidden">
-              {/* Top ambient lights */}
-              <div className="absolute top-0 right-1/4 w-32 h-32 bg-primary/10 rounded-full blur-2xl group-hover:bg-primary/20 transition" />
-              {/* Window dots */}
-              <div className="flex gap-1.5 mb-5">
-                <span className="w-3 h-3 rounded-full bg-rose-500/80" />
-                <span className="w-3 h-3 rounded-full bg-amber-500/80" />
-                <span className="w-3 h-3 rounded-full bg-emerald-500/80" />
+            <div className="relative flex-1 min-h-[420px] border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface editorial-grid-bg p-6 flex flex-col justify-between overflow-hidden rounded-sm">
+              {/* Top Technical Coordinates */}
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-label text-label-mono uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  FIG. 00 // IDENTITY
+                </span>
+                <span className="font-label text-label-mono uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  {profile.coordinates}
+                </span>
               </div>
 
-              {/* Code lines */}
-              <div className="space-y-2">
-                <p className="text-zinc-650 font-normal">{"// Initializing portfolio context"}</p>
-                <p>
-                  <span className="text-primary font-bold">const</span> developer = {"{"}
-                </p>
-                <p className="pl-4">
-                  name: <span className="text-emerald-400">"{profile.name}"</span>,
-                </p>
-                <p className="pl-4">
-                  role: <span className="text-emerald-400">"Full-Stack Engineer & Software Application Developer"</span>,
-                </p>
-                <p className="pl-4 text-pretty">
-                  skills: <span className="text-amber-300">["Java", "Python", "C#", ,"JS", "Django"]</span>,
-                </p>
-                <p className="pl-4">
-                  interests: <span className="text-amber-300">["Scale", "AI", "ML"]</span>,
-                </p>
-                <p className="pl-4">
-                  readyForWork: <span className="text-rose-400">true</span>
-                </p>
-                <p>{"};"}</p>
-                <p className="text-zinc-650 pt-2 font-normal">{"// Compiling capabilities..."}</p>
-                <p className="text-primary font-bold">
-                  developer.<span className="text-zinc-200">buildSolutions</span>();
-                </p>
-                <p className="text-emerald-400/90 font-semibold pt-1">
-                  {"✓ Compilation Successful [95ms]"}
-                </p>
+              {/* Central Architectural Monogram & SVG Geometry */}
+              <div className="relative my-auto py-8 flex items-center justify-center">
+                <svg
+                  viewBox="0 0 320 220"
+                  className="w-full max-w-[320px] h-auto text-light-on-background dark:text-dark-on-background"
+                  aria-label="DK Monogram Technical Diagram"
+                >
+                  <rect
+                    x="16"
+                    y="16"
+                    width="288"
+                    height="188"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeOpacity="0.22"
+                    strokeWidth="1"
+                  />
+                  <line
+                    x1="16"
+                    y1="110"
+                    x2="304"
+                    y2="110"
+                    stroke="currentColor"
+                    strokeOpacity="0.18"
+                    strokeDasharray="4 4"
+                    strokeWidth="1"
+                  />
+                  <line
+                    x1="160"
+                    y1="16"
+                    x2="160"
+                    y2="204"
+                    stroke="currentColor"
+                    strokeOpacity="0.18"
+                    strokeDasharray="4 4"
+                    strokeWidth="1"
+                  />
+                  <circle
+                    cx="160"
+                    cy="110"
+                    r="68"
+                    fill="none"
+                    className="stroke-cobalt dark:stroke-dark-secondary"
+                    strokeWidth="1.25"
+                    strokeOpacity="0.7"
+                  />
+                  <rect
+                    x="242"
+                    y="28"
+                    width="14"
+                    height="14"
+                    fill="#C8F169"
+                    stroke="#171918"
+                    strokeWidth="1"
+                  />
+                  <text
+                    x="156"
+                    y="138"
+                    textAnchor="middle"
+                    fontFamily="var(--font-space-grotesk), sans-serif"
+                    fontWeight="700"
+                    fontSize="96"
+                    letterSpacing="-6"
+                    fill="currentColor"
+                  >
+                    {profile.monogram}
+                  </text>
+                </svg>
+              </div>
+
+              {/* Bottom Technical Annotations */}
+              <div className="grid grid-cols-2 gap-4 pt-4 border-t border-light-border dark:border-dark-border">
+                <div>
+                  <span className="block font-label text-label-mono-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                    PRIMARY STACK
+                  </span>
+                  <span className="font-label text-label-mono text-light-on-background dark:text-dark-on-background">
+                    JAVA · PYTHON · DJANGO
+                  </span>
+                </div>
+                <div className="text-right">
+                  <span className="block font-label text-label-mono-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                    GRADUATION
+                  </span>
+                  <span className="font-label text-label-mono text-light-on-background dark:text-dark-on-background">
+                    B.TECH IT / 2027
+                  </span>
+                </div>
               </div>
             </div>
           </motion.div>
 
+          {/* Compact Mobile DK Monogram Technical Card */}
+          <div className="lg:hidden border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface editorial-grid-bg p-4 rounded-sm flex flex-col gap-4">
+            <div className="flex items-center justify-between font-label text-label-mono-sm uppercase text-light-on-background dark:text-dark-on-background">
+              <span>FIG. 00 // IDENTITY</span>
+              <span>{profile.coordinates}</span>
+            </div>
+            <div className="py-4 flex items-center justify-center">
+              <div className="w-24 h-24 border border-cobalt dark:border-dark-secondary flex items-center justify-center bg-light-surface-elevated dark:bg-dark-surface-elevated">
+                <span className="font-display text-display-lg-mobile text-light-on-background dark:text-dark-on-background">
+                  {profile.monogram}
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center justify-between pt-2 border-t border-light-border dark:border-dark-border font-label text-label-mono-sm uppercase text-light-on-background dark:text-dark-on-background">
+              <span>JAVA · PYTHON · DJANGO</span>
+              <span>B.TECH IT / 2027</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Hero Strip */}
+        <div className="mt-6 lg:mt-8 pt-4 border-t border-light-border dark:border-dark-border flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-label text-label-mono-sm md:text-label-mono uppercase text-light-on-background dark:text-dark-on-background">
+            <span>Java</span>
+            <span
+              className="text-light-on-surface-muted dark:text-dark-on-surface-muted"
+              aria-hidden="true"
+            >
+              /
+            </span>
+            <span>Python</span>
+            <span
+              className="text-light-on-surface-muted dark:text-dark-on-surface-muted"
+              aria-hidden="true"
+            >
+              /
+            </span>
+            <span>Django</span>
+            <span
+              className="text-light-on-surface-muted dark:text-dark-on-surface-muted"
+              aria-hidden="true"
+            >
+              /
+            </span>
+            <span>SQL</span>
+            <span
+              className="text-light-on-surface-muted dark:text-dark-on-surface-muted"
+              aria-hidden="true"
+            >
+              /
+            </span>
+            <span>Web Development</span>
+          </div>
+
+          <div className="flex items-center justify-between md:justify-end gap-6 font-label text-label-mono-sm md:text-label-mono uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
+            <span className="inline-flex items-center gap-1">
+              <MapPin size={13} strokeWidth={1.75} aria-hidden="true" />
+              <span>{profile.shortLocation}</span>
+            </span>
+            <a
+              href="#about"
+              className="inline-flex items-center gap-1 text-light-on-background dark:text-dark-on-background hover:text-cobalt dark:hover:text-dark-secondary transition-colors duration-150"
+            >
+              <span>Scroll</span>
+              <ArrowDown size={13} strokeWidth={1.75} aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </div>
     </section>

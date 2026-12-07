@@ -2,35 +2,84 @@
 
 import { useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+const emptySubscribe = () => () => {};
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   if (!mounted) {
     return (
-      <div className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-slate-800/50 animate-pulse border border-gray-200 dark:border-slate-800" />
+      <>
+        <div
+          className="hidden lg:inline-flex w-10 h-10 rounded-sm border border-light-border dark:border-dark-border bg-transparent"
+          aria-hidden="true"
+        />
+        <div
+          className="inline-flex lg:hidden w-[86px] h-[44px] rounded-sm border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface"
+          aria-hidden="true"
+        />
+      </>
     );
   }
 
   const isDark = resolvedTheme === "dark";
 
   return (
-    <button
-      onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="p-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 dark:bg-slate-900 dark:hover:bg-slate-800/80 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-slate-800 hover:text-primary dark:hover:text-primary transition-all duration-300 shadow-sm"
-      aria-label="Toggle theme"
-    >
-      {isDark ? (
-        <Sun size={18} className="text-yellow-500 animate-spin-slow" />
-      ) : (
-        <Moon size={18} className="text-slate-700" />
-      )}
-    </button>
+    <>
+      {/* Desktop single icon button */}
+      <button
+        type="button"
+        onClick={() => setTheme(isDark ? "light" : "dark")}
+        aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+        className="hidden lg:inline-flex items-center justify-center w-10 h-10 rounded-sm bg-transparent text-light-on-background dark:text-dark-on-background border border-light-border dark:border-dark-border transition-colors duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-light-surface dark:hover:bg-dark-surface hover:border-light-primary dark:hover:border-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt cursor-pointer"
+      >
+        {isDark ? (
+          <Sun size={18} strokeWidth={1.75} aria-hidden="true" />
+        ) : (
+          <Moon size={18} strokeWidth={1.75} aria-hidden="true" />
+        )}
+      </button>
+
+      {/* Mobile segmented Sun / Moon toggle */}
+      <div
+        className="inline-flex lg:hidden items-center border border-light-border dark:border-dark-border rounded-sm p-0.5 bg-light-surface dark:bg-dark-surface"
+        role="group"
+        aria-label="Theme switcher"
+      >
+        <button
+          type="button"
+          onClick={() => setTheme("light")}
+          aria-label={isDark ? "Switch to light mode" : "Light mode active"}
+          aria-pressed={!isDark}
+          className={`w-10 h-10 rounded-sm inline-flex items-center justify-center transition-colors duration-150 cursor-pointer ${
+            !isDark
+              ? "bg-acid-lime text-light-on-accent"
+              : "bg-transparent text-dark-on-surface-muted hover:text-dark-on-background"
+          }`}
+        >
+          <Sun size={16} strokeWidth={2} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setTheme("dark")}
+          aria-label={isDark ? "Dark mode active" : "Switch to dark mode"}
+          aria-pressed={isDark}
+          className={`w-10 h-10 rounded-sm inline-flex items-center justify-center transition-colors duration-150 cursor-pointer ${
+            isDark
+              ? "bg-acid-lime text-dark-on-accent"
+              : "bg-transparent text-light-on-surface-muted hover:text-light-on-background"
+          }`}
+        >
+          <Moon size={16} strokeWidth={2} aria-hidden="true" />
+        </button>
+      </div>
+    </>
   );
 }

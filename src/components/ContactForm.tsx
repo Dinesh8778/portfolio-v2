@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { Send, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { AlertCircle, ArrowUpRight, CheckCircle2, Loader2, Mail } from "lucide-react";
 
 export function ContactForm() {
   const [formData, setFormData] = useState({
@@ -23,147 +22,165 @@ export function ContactForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setStatus("idle");
     setErrorMessage("");
 
+    const trimmedName = formData.name.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedMessage = formData.message.trim();
+    const validEmail =
+      trimmedEmail.includes("@") && trimmedEmail.includes(".");
+
+    if (!trimmedName || !validEmail || !trimmedMessage) {
+      setStatus("error");
+      setErrorMessage(
+        "Please fill in your name, a valid email address, and a message."
+      );
+      return;
+    }
+
+    setLoading(true);
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          name: trimmedName,
+          email: trimmedEmail,
+          message: trimmedMessage,
+        }),
       });
 
       if (!response.ok) {
-        const body = await response.json();
-        console.error("Contact API failed:", body);
-        throw new Error(body.error || "Failed to send message. Please email me directly instead.");
+        const body = await response.json().catch(() => ({}));
+        throw new Error(
+          body.error ||
+            "Failed to send message. Please email me directly instead."
+        );
       }
 
       setStatus("success");
       setFormData({ name: "", email: "", message: "" });
-      
-      // Reset form status after 8 seconds
       setTimeout(() => setStatus("idle"), 8000);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setStatus("error");
-      setErrorMessage(err.message || "Failed to send message. Please email me directly instead.");
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : "Failed to send message. Please email me directly instead."
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto">
-      <motion.form
-        onSubmit={handleSubmit}
-        className="space-y-5 bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 p-6 sm:p-10 rounded-2xl shadow-sm hover:shadow-md transition-shadow duration-300"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-      >
-        {/* Status Alerts */}
-        {status === "success" && (
-          <motion.div
-            className="flex items-start gap-3 p-4 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-800 dark:text-emerald-300 border border-emerald-250/20 dark:border-emerald-800/10 rounded-xl"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-          >
-            <CheckCircle2 className="text-emerald-500 mt-0.5 shrink-0" size={18} />
-            <div>
-              <p className="font-semibold text-sm">Thank you, Dinesh has received your message!</p>
-              <p className="text-xs text-emerald-600/80 dark:text-emerald-450/80 mt-0.5">I will get back to you to discuss details as soon as possible.</p>
-            </div>
-          </motion.div>
-        )}
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+      <label className="flex flex-col gap-1 w-full">
+        <span className="font-label text-label-mono-sm md:text-label-mono uppercase text-light-on-surface dark:text-dark-on-surface">
+          Name
+        </span>
+        <input
+          id="contact-name"
+          name="name"
+          type="text"
+          value={formData.name}
+          onChange={handleChange}
+          required
+          disabled={loading}
+          placeholder="Your full name"
+          className="min-h-[44px] w-full px-4 py-2 rounded-sm bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border dark:border-dark-border text-light-on-background dark:text-dark-on-background placeholder:text-light-on-surface-muted dark:placeholder:text-dark-on-surface-muted font-body text-body-md focus:border-cobalt dark:focus:border-dark-secondary focus:ring-1 focus:ring-cobalt dark:focus:ring-dark-secondary focus:outline-none disabled:opacity-60 transition-colors"
+        />
+      </label>
 
-        {status === "error" && (
-          <motion.div
-            className="flex items-start gap-3 p-4 bg-rose-50 dark:bg-rose-950/20 text-rose-800 dark:text-rose-300 border border-rose-250/20 dark:border-rose-800/10 rounded-xl"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-          >
-            <AlertCircle className="text-rose-500 mt-0.5 shrink-0" size={18} />
-            <div>
-              <p className="font-semibold text-sm">Failed to send message</p>
-              <p className="text-xs text-rose-600/80 dark:text-rose-450/80 mt-0.5">{errorMessage}</p>
-            </div>
-          </motion.div>
-        )}
-
-        {/* Input Name */}
-        <div>
-          <label htmlFor="form-name" className="block text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-slate-500 mb-2">
-            Your Name
-          </label>
-          <input
-            type="text"
-            id="form-name"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            required
-            disabled={loading}
-            className="w-full px-4 py-3 border border-gray-200 dark:border-slate-800 rounded-xl bg-gray-50/50 dark:bg-slate-950/50 text-gray-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition disabled:opacity-60"
-            placeholder="Dinesh Kumar"
+      <label className="flex flex-col gap-1 w-full">
+        <span className="font-label text-label-mono-sm md:text-label-mono uppercase text-light-on-surface dark:text-dark-on-surface">
+          Email
+        </span>
+        <div className="relative flex items-center">
+          <Mail
+            size={16}
+            strokeWidth={1.75}
+            className="text-light-on-surface-muted dark:text-dark-on-surface-muted absolute left-3 pointer-events-none"
+            aria-hidden="true"
           />
-        </div>
-
-        {/* Input Email */}
-        <div>
-          <label htmlFor="form-email" className="block text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-slate-500 mb-2">
-            Email Address
-          </label>
           <input
-            type="email"
-            id="form-email"
+            id="contact-email"
             name="email"
+            type="email"
             value={formData.email}
             onChange={handleChange}
             required
             disabled={loading}
-            className="w-full px-4 py-3 border border-gray-200 dark:border-slate-800 rounded-xl bg-gray-50/50 dark:bg-slate-950/50 text-gray-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition disabled:opacity-60"
-            placeholder="example@yourdomain.com"
+            inputMode="email"
+            placeholder="you@domain.com"
+            className="min-h-[44px] w-full pl-10 pr-4 py-2 rounded-sm bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border dark:border-dark-border text-light-on-background dark:text-dark-on-background placeholder:text-light-on-surface-muted dark:placeholder:text-dark-on-surface-muted font-body text-body-md focus:border-cobalt dark:focus:border-dark-secondary focus:ring-1 focus:ring-cobalt dark:focus:ring-dark-secondary focus:outline-none disabled:opacity-60 transition-colors"
           />
         </div>
+      </label>
 
-        {/* Input Message */}
-        <div>
-          <label htmlFor="form-message" className="block text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-slate-500 mb-2">
-            Message
-          </label>
-          <textarea
-            id="form-message"
-            name="message"
-            value={formData.message}
-            onChange={handleChange}
-            required
-            disabled={loading}
-            rows={5}
-            className="w-full px-4 py-3 border border-gray-200 dark:border-slate-800 rounded-xl bg-gray-50/50 dark:bg-slate-950/50 text-gray-900 dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition resize-none disabled:opacity-60"
-            placeholder="Hi Dinesh, I would love to collaborate on a new project..."
-          />
+      <label className="flex flex-col gap-1 w-full">
+        <span className="font-label text-label-mono-sm md:text-label-mono uppercase text-light-on-surface dark:text-dark-on-surface">
+          Message
+        </span>
+        <textarea
+          id="contact-message"
+          name="message"
+          rows={4}
+          value={formData.message}
+          onChange={handleChange}
+          required
+          disabled={loading}
+          placeholder="Tell me about the project, role, or idea..."
+          className="w-full px-4 py-2 rounded-sm bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border dark:border-dark-border text-light-on-background dark:text-dark-on-background placeholder:text-light-on-surface-muted dark:placeholder:text-dark-on-surface-muted font-body text-body-md focus:border-cobalt dark:focus:border-dark-secondary focus:ring-1 focus:ring-cobalt dark:focus:ring-dark-secondary focus:outline-none disabled:opacity-60 transition-colors resize-y"
+        />
+      </label>
+
+      {status === "success" && (
+        <div
+          className="p-4 rounded-sm bg-success text-on-success font-body text-body-sm flex items-center gap-2"
+          role="status"
+        >
+          <CheckCircle2 size={18} className="shrink-0" aria-hidden="true" />
+          <span>
+            Message received. Thank you for reaching out — I will reply shortly.
+          </span>
         </div>
+      )}
 
-        {/* Submit */}
+      {status === "error" && (
+        <div
+          className="p-4 rounded-sm bg-error text-on-error font-body text-body-sm flex items-center gap-2"
+          role="alert"
+        >
+          <AlertCircle size={18} className="shrink-0" aria-hidden="true" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
         <button
           type="submit"
           disabled={loading}
-          className="w-full relative flex items-center justify-center gap-2 bg-primary dark:bg-primary/90 text-white font-semibold py-3.5 rounded-xl hover:bg-primary/95 transition duration-300 disabled:opacity-50 select-none overflow-hidden shadow-md shadow-primary/10 hover:shadow-lg hover:shadow-primary/20 cursor-pointer active:scale-[0.98]"
+          className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-sm bg-acid-lime text-light-on-accent dark:text-dark-on-accent border border-light-primary dark:border-acid-lime font-body text-label-lg transition-colors duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-light-primary hover:text-light-on-primary dark:hover:bg-dark-primary dark:hover:text-dark-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
         >
           {loading ? (
             <>
-              <Loader2 className="animate-spin" size={18} />
-              <span>Transmitting message...</span>
+              <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+              <span>Sending...</span>
             </>
           ) : (
             <>
-              <Send size={18} />
               <span>Send Message</span>
+              <ArrowUpRight size={16} strokeWidth={2} aria-hidden="true" />
             </>
           )}
         </button>
-      </motion.form>
-    </div>
+
+        <span className="font-label text-label-mono-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
+          TYPICAL REPLY: 24H
+        </span>
+      </div>
+    </form>
   );
 }
