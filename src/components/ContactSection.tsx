@@ -104,7 +104,7 @@ export function ContactSection() {
                   LOCATION
                 </span>
                 <span className="font-body text-body-sm md:text-body-md text-light-on-background dark:text-dark-on-background group-hover:text-cobalt dark:group-hover:text-dark-secondary text-right">
-                  {profile.location} ({profile.zipCode})
+                  {profile.location}
                 </span>
               </a>
             </div>

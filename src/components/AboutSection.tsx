@@ -70,10 +70,10 @@ export function AboutSection() {
                 </div>
                 <div>
                   <dt className="font-label text-label-mono-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
-                    BORN
+                    DEGREE
                   </dt>
                   <dd className="font-body text-body-sm text-light-on-background dark:text-dark-on-background mt-1">
-                    {profile.dateOfBirth}
+                    {education.degree} {education.field}
                   </dd>
                 </div>
                 <div>

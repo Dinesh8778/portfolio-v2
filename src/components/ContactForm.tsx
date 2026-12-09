@@ -8,6 +8,7 @@ export function ContactForm() {
     name: "",
     email: "",
     message: "",
+    website: "",
   });
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
@@ -28,13 +29,15 @@ export function ContactForm() {
     const trimmedName = formData.name.trim();
     const trimmedEmail = formData.email.trim();
     const trimmedMessage = formData.message.trim();
-    const validEmail =
-      trimmedEmail.includes("@") && trimmedEmail.includes(".");
-
-    if (!trimmedName || !validEmail || !trimmedMessage) {
+    if (
+      trimmedName.length < 2 ||
+      !trimmedEmail.includes("@") ||
+      !trimmedEmail.includes(".") ||
+      trimmedMessage.length < 10
+    ) {
       setStatus("error");
       setErrorMessage(
-        "Please fill in your name, a valid email address, and a message."
+        "Please enter your name (min 2 chars), a valid email address, and a message (min 10 chars)."
       );
       return;
     }
@@ -48,6 +51,7 @@ export function ContactForm() {
           name: trimmedName,
           email: trimmedEmail,
           message: trimmedMessage,
+          website: formData.website,
         }),
       });
 
@@ -60,7 +64,7 @@ export function ContactForm() {
       }
 
       setStatus("success");
-      setFormData({ name: "", email: "", message: "" });
+      setFormData({ name: "", email: "", message: "", website: "" });
       setTimeout(() => setStatus("idle"), 8000);
     } catch (err: unknown) {
       setStatus("error");
@@ -76,6 +80,19 @@ export function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+      <div className="sr-only" aria-hidden="true">
+        <label htmlFor="contact-website">Website</label>
+        <input
+          id="contact-website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={formData.website}
+          onChange={handleChange}
+        />
+      </div>
+
       <label className="flex flex-col gap-1 w-full">
         <span className="font-label text-label-mono-sm md:text-label-mono uppercase text-light-on-surface dark:text-dark-on-surface">
           Name
@@ -84,10 +101,13 @@ export function ContactForm() {
           id="contact-name"
           name="name"
           type="text"
+          autoComplete="name"
           value={formData.name}
           onChange={handleChange}
           required
           disabled={loading}
+          aria-invalid={status === "error" && formData.name.trim().length < 2}
+          aria-describedby={status === "error" ? "contact-form-error" : undefined}
           placeholder="Your full name"
           className="min-h-[44px] w-full px-4 py-2 rounded-sm bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border dark:border-dark-border text-light-on-background dark:text-dark-on-background placeholder:text-light-on-surface-muted dark:placeholder:text-dark-on-surface-muted font-body text-body-md focus:border-cobalt dark:focus:border-dark-secondary focus:ring-1 focus:ring-cobalt dark:focus:ring-dark-secondary focus:outline-none disabled:opacity-60 transition-colors"
         />
@@ -108,10 +128,13 @@ export function ContactForm() {
             id="contact-email"
             name="email"
             type="email"
+            autoComplete="email"
             value={formData.email}
             onChange={handleChange}
             required
             disabled={loading}
+            aria-invalid={status === "error" && !formData.email.includes("@")}
+            aria-describedby={status === "error" ? "contact-form-error" : undefined}
             inputMode="email"
             placeholder="you@domain.com"
             className="min-h-[44px] w-full pl-10 pr-4 py-2 rounded-sm bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border dark:border-dark-border text-light-on-background dark:text-dark-on-background placeholder:text-light-on-surface-muted dark:placeholder:text-dark-on-surface-muted font-body text-body-md focus:border-cobalt dark:focus:border-dark-secondary focus:ring-1 focus:ring-cobalt dark:focus:ring-dark-secondary focus:outline-none disabled:opacity-60 transition-colors"
@@ -131,6 +154,8 @@ export function ContactForm() {
           onChange={handleChange}
           required
           disabled={loading}
+          aria-invalid={status === "error" && formData.message.trim().length < 10}
+          aria-describedby={status === "error" ? "contact-form-error" : undefined}
           placeholder="Tell me about the project, role, or idea..."
           className="w-full px-4 py-2 rounded-sm bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border dark:border-dark-border text-light-on-background dark:text-dark-on-background placeholder:text-light-on-surface-muted dark:placeholder:text-dark-on-surface-muted font-body text-body-md focus:border-cobalt dark:focus:border-dark-secondary focus:ring-1 focus:ring-cobalt dark:focus:ring-dark-secondary focus:outline-none disabled:opacity-60 transition-colors resize-y"
         />
@@ -138,8 +163,10 @@ export function ContactForm() {
 
       {status === "success" && (
         <div
+          id="contact-form-success"
           className="p-4 rounded-sm bg-success text-on-success font-body text-body-sm flex items-center gap-2"
           role="status"
+          aria-live="polite"
         >
           <CheckCircle2 size={18} className="shrink-0" aria-hidden="true" />
           <span>
@@ -150,6 +177,7 @@ export function ContactForm() {
 
       {status === "error" && (
         <div
+          id="contact-form-error"
           className="p-4 rounded-sm bg-error text-on-error font-body text-body-sm flex items-center gap-2"
           role="alert"
         >

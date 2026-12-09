@@ -11,9 +11,6 @@ export interface Profile {
   whatsappUrl: string;
   location: string;
   shortLocation: string;
-  coordinates: string;
-  zipCode: string;
-  dateOfBirth: string;
   website: string;
   github: string;
   linkedin: string;

@@ -1,4 +1,4 @@
-import { PortfolioData } from "@/types";
+import type { PortfolioData } from "@/types";
 
 export const portfolioData: PortfolioData = {
   profile: {
@@ -15,9 +15,6 @@ export const portfolioData: PortfolioData = {
     whatsappUrl: "https://wa.me/918778169902",
     location: "Tirunelveli, Tamil Nadu, India",
     shortLocation: "Tamil Nadu, India",
-    coordinates: "10.9601° N, 78.0766° E",
-    zipCode: "627002",
-    dateOfBirth: "January 16, 2006",
     website: "https://dinesh8778.github.io",
     github: "https://github.com/Dinesh8778",
     linkedin: "https://www.linkedin.com/in/dinesh-kumar-s-it",

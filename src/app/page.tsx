@@ -10,7 +10,7 @@ import { Footer } from "@/components/Footer";
 
 export default function Home() {
   return (
-    <main className="relative overflow-x-hidden min-h-screen">
+    <main id="main-content" className="relative overflow-x-hidden min-h-screen">
       <HeroSection />
       <AboutSection />
       <SkillsSection />

@@ -89,7 +89,7 @@ export function HeroSection() {
                   FIG. 00 // IDENTITY
                 </span>
                 <span className="font-label text-label-mono uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
-                  {profile.coordinates}
+                  {profile.shortLocation}
                 </span>
               </div>
 
@@ -189,7 +189,7 @@ export function HeroSection() {
           <div className="lg:hidden border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface editorial-grid-bg p-4 rounded-sm flex flex-col gap-4">
             <div className="flex items-center justify-between font-label text-label-mono-sm uppercase text-light-on-background dark:text-dark-on-background">
               <span>FIG. 00 // IDENTITY</span>
-              <span>{profile.coordinates}</span>
+              <span>{profile.shortLocation}</span>
             </div>
             <div className="py-4 flex items-center justify-center">
               <div className="w-24 h-24 border border-cobalt dark:border-dark-secondary flex items-center justify-center bg-light-surface-elevated dark:bg-dark-surface-elevated">

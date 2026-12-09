@@ -1,62 +1,35 @@
 import { NextResponse } from "next/server";
-
-interface GitHubApiRepo {
-  id: number;
-  name: string;
-  description: string | null;
-  html_url: string;
-  language: string | null;
-  stargazers_count: number;
-  updated_at: string;
-}
+import { fetchGitHubRepos, GitHubUpstreamError } from "@/lib/github-api";
 
 export async function GET() {
   try {
-    const headers: Record<string, string> = {
-      Accept: "application/vnd.github.v3+json",
-    };
+    const repos = await fetchGitHubRepos({
+      token: process.env.GITHUB_TOKEN,
+    });
 
-    if (process.env.GITHUB_TOKEN) {
-      headers["Authorization"] = `token ${process.env.GITHUB_TOKEN}`;
-    }
-
-    const res = await fetch(
-      "https://api.github.com/users/Dinesh8778/repos?sort=updated&per_page=6",
+    return NextResponse.json(
+      { repos },
       {
-        headers,
-        next: { revalidate: 3600 },
+        status: 200,
+        headers: {
+          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+        },
       }
     );
-
-    if (!res.ok) {
-      throw new Error(`GitHub API returned state ${res.status}`);
-    }
-
-    const data: unknown = await res.json();
-
-    const sortedData = Array.isArray(data)
-      ? ([...data] as GitHubApiRepo[]).sort(
-          (a, b) => b.stargazers_count - a.stargazers_count
-        )
-      : [];
-
-    const repos = sortedData.map((repo) => ({
-      id: repo.id,
-      name: repo.name,
-      description: repo.description || "No description provided.",
-      url: repo.html_url,
-      language: repo.language || "TypeScript",
-      stars: repo.stargazers_count,
-      updated: repo.updated_at,
-    }));
-
-    return NextResponse.json({ repos });
-  } catch (error: unknown) {
-    console.error("Error fetching github repos:", error);
-    return NextResponse.json({
-      repos: [],
-      error:
-        error instanceof Error ? error.message : "Failed to fetch repositories",
-    });
+  } catch (err) {
+    const status = err instanceof GitHubUpstreamError ? err.status : 502;
+    console.error("GitHub API route error:", err);
+    return NextResponse.json(
+      {
+        repos: [],
+        error: "Unable to load live GitHub repositories right now.",
+      },
+      {
+        status,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
+    );
   }
 }
